@@ -356,8 +356,7 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .sheet .actions{align-items:center}
 .sheet .actions button{height:54px;min-height:54px;padding-top:0;padding-bottom:0;line-height:1.2}
 .phone.dock-mini .dock{transform:scale(.84);transform-origin:50% 100%}
-.postshape{display:grid;gap:6px;margin-top:14px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px}
-.postshape .storytext{display:block;line-height:1.5;font-size:.97rem}.postshape .sline{display:block;white-space:pre-wrap;word-break:break-all;min-height:1.5em}
+
 .brandrow{display:flex;align-items:center;gap:10px;margin:2px 0 14px}.brandicon{width:40px;height:40px;border-radius:10px;overflow:hidden;flex:none}.brandicon svg{width:100%;height:100%;display:block}.brandrow b{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .story-ad-top{display:flex;align-items:center;justify-content:space-between}.adhead .ad-report{margin-left:auto}.ad-report{min-height:44px;min-width:44px;padding:0 6px;font-size:.8rem;color:var(--muted);background:none;border:0}
@@ -469,6 +468,12 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .phone .me-wallet{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
 .phone .me-wallet .wallet-action{min-height:44px!important;padding:6px 3px!important;font-size:.79rem}
 .phone .post-photo-slot{display:flex;flex-direction:column;align-items:center;margin:14px auto 18px}
+/* Composer: photo selection, then a single writing field. No duplicate story-text preview. */
+.phone .post-composer-scroll .post-photo-slot{margin:2px auto 14px;padding:8px 0 12px}
+.phone .post-composer-scroll .post-content{width:100%;min-width:0}
+.phone .post-composer-scroll .posttext{display:block;width:100%;min-height:104px;padding:6px 0}
+.phone .post-composer-scroll .postcount{display:block;text-align:right;margin-top:4px}
+
 .phone[data-view="story"] .story-social-scroll .storycontent:not(:has(>.storyphotos))>.storybody{grid-column:1/-1;width:100%}
 .phone[data-view="story"] .story-social-scroll .storycontent>.storybody .storytext{overflow-wrap:anywhere;word-break:normal}
 .phone .chat-ended{align-self:center;width:fit-content;max-width:92%;margin:12px auto;text-align:center}
@@ -637,7 +642,7 @@ function validPostAssets(items){return Array.isArray(items)&&items.length<=1&&it
 const POST_MAX=150;
 function graphemes(t){t=String(t||'');if(typeof Intl!=='undefined'&&Intl.Segmenter)return Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(t),x=>x.segment);return Array.from(t)}
 function clipPost(t){let g=graphemes(t);return g.length>POST_MAX?g.slice(0,POST_MAX).join(''):String(t||'')}
-function post(){let d=state.postDraft[state.role],asset=d.assets[0];return header('스토리 작성','',true)+scroll('<textarea id="postText" class="posttext" aria-label="스토리 내용 (최대 '+POST_MAX+'자)" aria-describedby="postCount" placeholder="지금 하고 싶은 이야기">'+esc(d.text)+'</textarea><span id="postCount" class="postcount'+(graphemes(d.text).length>=POST_MAX?' full':'')+'" aria-live="polite">'+graphemes(d.text).length+'/'+POST_MAX+'</span>'+'<div class="post-photo-slot">'+(asset?'<div class="postattachment">'+btn(imageTag(asset,'storyimg','첨부 사진'),'postDraftView:'+asset,'storyimage','aria-label="첨부 사진 크게 보기"')+btn('×','postRemove:'+asset,'removeattach','aria-label="첨부 사진 삭제"')+'</div>'+btn(meIcon('photo')+'<span>사진 변경</span>','postGallery','post-photo-action','aria-label="첨부 사진 변경"'):btn(meIcon('photo')+'<span>사진 추가</span>','postGallery','post-photo-action post-photo-add','aria-label="사진 추가"'))+'</div>'+'<div class="postshape"><span class="small">스토리에 이렇게 보여요 · 한 줄 '+STORY_LINE_CHARS+'자</span><span id="postLines" class="storytext">'+storyLinesHTML(d.text,true)+'</span></div>','post-composer-scroll')+end('<div class="actions post-actions">'+btn('취소','postCancel','secondary','aria-label="작성 취소"')+btn('확인','savePost','primary','aria-label="스토리 등록"')+'</div>')}
+function post(){let d=state.postDraft[state.role],asset=d.assets[0];return header('스토리 작성','',true)+scroll('<div class="post-photo-slot">'+(asset?'<div class="postattachment">'+btn(imageTag(asset,'storyimg','첨부 사진'),'postDraftView:'+asset,'storyimage','aria-label="첨부 사진 크게 보기"')+btn('×','postRemove:'+asset,'removeattach','aria-label="첨부 사진 삭제"')+'</div>'+btn(meIcon('photo')+'<span>사진 변경</span>','postGallery','post-photo-action','aria-label="첨부 사진 변경"'):btn(meIcon('photo')+'<span>사진 추가</span>','postGallery','post-photo-action post-photo-add','aria-label="사진 추가"'))+'</div>'+'<div class="post-content">'+'<textarea id="postText" class="posttext" aria-label="스토리 내용 (최대 '+POST_MAX+'자)" aria-describedby="postCount" placeholder="지금 하고 싶은 이야기">'+esc(d.text)+'</textarea><span id="postCount" class="postcount'+(graphemes(d.text).length>=POST_MAX?' full':'')+'" aria-live="polite">'+graphemes(d.text).length+'/'+POST_MAX+'</span>'+'</div>','post-composer-scroll')+end('<div class="actions post-actions">'+btn('취소','postCancel','secondary','aria-label="작성 취소"')+btn('확인','savePost','primary','aria-label="스토리 등록"')+'</div>')}
 
 // ===== V25 L1 launch compliance (synthetic flows only: no real identity provider, StoreKit or server is connected) =====
 const RELEASE=typeof location!=='undefined'&&/[?&]release=1(&|$)/.test(location.search||'');
@@ -1006,7 +1011,7 @@ screen.addEventListener('click',e=>{if(suppressClick){e.preventDefault();return;
 /* original listener removed */ 
 // {let b=e.target.closest('[data-action]');if(b&&!b.disabled){dispatch(b.dataset.action)}});
 $('#demobadge').addEventListener('click',()=>{state.sheet={type:'demoTools'};render()});
-screen.addEventListener('input',e=>{if(e.target.id==='messageText')state.draftText[state.role]=e.target.value;if(e.target.id==='chatInput')state.chatDraft[state.role]=e.target.value;if(e.target.id==='postText'){let v=clipPost(e.target.value);if(v!==e.target.value)e.target.value=v;state.postDraft[state.role].text=v;let c=$('#postCount');if(c&&c.classList){let n=graphemes(v).length;c.textContent=n+'/'+POST_MAX;c.classList.toggle('full',n>=POST_MAX)}let pl=$('#postLines');if(pl)pl.innerHTML=storyLinesHTML(v,true)}if(state.page==='editProfile'&&state.profileEditDraft){let k={nick:'name',gender:'gender',region:'region',status:'status'}[e.target.id];if(k)state.profileEditDraft[k]=e.target.value}});screen.addEventListener('change',e=>{if(state.page==='editProfile'&&state.profileEditDraft&&['gender','region'].includes(e.target.id))state.profileEditDraft[e.target.id]=e.target.value});
+screen.addEventListener('input',e=>{if(e.target.id==='messageText')state.draftText[state.role]=e.target.value;if(e.target.id==='chatInput')state.chatDraft[state.role]=e.target.value;if(e.target.id==='postText'){let v=clipPost(e.target.value);if(v!==e.target.value)e.target.value=v;state.postDraft[state.role].text=v;let c=$('#postCount');if(c&&c.classList){let n=graphemes(v).length;c.textContent=n+'/'+POST_MAX;c.classList.toggle('full',n>=POST_MAX)}}if(state.page==='editProfile'&&state.profileEditDraft){let k={nick:'name',gender:'gender',region:'region',status:'status'}[e.target.id];if(k)state.profileEditDraft[k]=e.target.value}});screen.addEventListener('change',e=>{if(state.page==='editProfile'&&state.profileEditDraft&&['gender','region'].includes(e.target.id))state.profileEditDraft[e.target.id]=e.target.value});
 document.querySelector('.rail').addEventListener('click',e=>{let b=e.target.closest('[data-tool]');if(b)tool(b.dataset.tool)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.sheet){dispatch('close')}});
 window.designDemo={tool,dispatch,orderThreads,swipe(direction){dispatch(direction==='right'?'pinAsk':'leave')},get state(){return JSON.parse(JSON.stringify(state))}};
