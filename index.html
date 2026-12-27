@@ -612,7 +612,7 @@ const leftAt=new Map()
 function peerLeft(i){
  if(!chats.includes(i))return
  ended.add(i);sent.delete(i);leftAt.set(i,Date.now())
- for(const m of rooms.get(i)||[])if(m[4]===1)m[4]=2
+ for(const m of rooms.get(i)||[])if(m[3]&&m[4]!==3)m[4]=2
  const here=chatNow===i&&app.querySelector('.page .talk')
  if(here){app.querySelector('.see')?.remove();closeSheet();chat(i,4);app.querySelector('.page')?.classList.remove('enter')}
  else if(t===2&&!app.querySelector('.page,.shade,.see'))draw()
