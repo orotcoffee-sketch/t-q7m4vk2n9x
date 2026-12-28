@@ -570,6 +570,8 @@ body.two nav[style*="--i:-1"] .ind,body.two nav[style*="--i: -1"] .ind{opacity:0
 body.two .ghosts{display:none}
 @media(horizontal-viewport-segments:2){body.two{--half:calc(50% - 16px);--rest:calc(50% + 16px)}:root:root body:not(.two) main nav{right:calc(50% + 30px)!important}}
 @media(max-height:560px){:root .page .composer .compose-photo{width:96px!important;height:96px!important;margin-bottom:10px}:root .page .composer .compose-photo *{font-size:12px}}
+/* 화면이 넓어지면 사진만 그대로 두고 글, 입력칸, 단추는 모든 화면에서 칸 끝까지 펼침(사용자 지시 12월 29일) */
+:root:root:root .page>.list,:root:root:root .page>footer,:root:root:root .shade:not(.mid):not(.drop)>.sheet{max-width:none}
 /* 내 스토리의 하트와 댓글 수: 글 아래 왼쪽 */
 article .mytext{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column}article .mytext p{flex:none}article .marks{display:flex;gap:14px;margin-top:auto;padding-top:7px}article .marks .lkn{margin-left:0}article .marks:not(:has(.lkn:not([hidden]))){display:none}
 /* 문의하기 채팅창 */
@@ -2010,14 +2012,14 @@ function blockPrompt(i,via){
 }
 function blockDemo(i,via){blocked.add(i);rooms.delete(i);sent.delete(i);ended.delete(i);closing.delete(i);talkAt.delete(i);drafts.delete(i);favorites.delete(i);outgoing.delete(i);chats=chats.filter(k=>k!==i);unread.delete(i);pins.delete(i);inbox=inbox.map(a=>a.filter(k=>k!==i));const y=app.querySelector('.pane section').scrollTop;draw();app.querySelector('.pane section').scrollTop=y;if(via&&via<4)goBack(via)}
 // 충전·보상: 기존 시연본의 상품과 하루 1회·50P 규칙. 결제와 광고는 모두 합성 시연
-const products=[[1000,1200],[3400,3900],[5900,6500],[12000,12900]],purchases=[]
+const products=[[1000,1200],[3500,3900],[6000,6500],[12500,12900],[30000,30000]],purchases=[]
 const rewardDone={attendance:false,ad:false,plus:false}
-const MONEY=[null,{5900:700,2950:350,1200:150,3900:480,6500:800,12900:1600},{5900:170,2950:85,1200:30,3900:100,6500:160,12900:320},{5900:40,2950:20,1200:8,3900:23,6500:38,12900:78},{5900:5.49,2950:2.79,1200:.99,3900:2.99,6500:4.99,12900:9.99}],COIN=['₩','¥','NT$','HK$','$']
+const MONEY=[null,{5900:700,2950:350,1200:150,3900:480,6500:800,12900:1600,30000:3700},{5900:170,2950:85,1200:30,3900:100,6500:160,12900:320,30000:740},{5900:40,2950:20,1200:8,3900:23,6500:38,12900:78,30000:178},{5900:5.49,2950:2.79,1200:.99,3900:2.99,6500:4.99,12900:9.99,30000:22.99}],COIN=['₩','¥','NT$','HK$','$']
 const won=(n,r=1)=>{const T=MONEY[myCountry];if(!T)return '₩'+Math.floor(n*r).toLocaleString('ko-KR');const v=(T[n]??n*T[5900]/5900)*r,d=myCountry===4?2:myCountry===1||v>=10||Number.isInteger(v)?0:1;return COIN[myCountry]+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})},pt=n=>n.toLocaleString('ko-KR')+'P'
-const moreOf=([p,w])=>Math.floor((p/w/(products[0][0]/products[0][1])-1)*100+1e-9)
+const moreOf=([p,w])=>{const T=MONEY[myCountry]||{},v=n=>T[n]??n;return Math.floor((p/v(w)/(products[0][0]/v(products[0][1]))-1)*100+1e-9)}
 function chargePage(){
  listPage('충전하기','<div class="wallet"><small>보유 포인트</small><strong>'+pt(points)+'</strong></div>'+products.map(([p,w],k)=>'<div class="product"><span class="gain"><b>'+pt(p)+'</b>'+(moreOf([p,w])>0?'<em data-raw>+'+moreOf([p,w])+'%</em>':'')+'</span>'+btn(won(w),'buyPrompt('+k+')','price',pt(p)+' '+won(w)+' 구매')+'</div>').join('')+
- '<p class="note">시연 화면이라 실제로 결제되지 않아요. 가격은 확정 전이에요.</p>'+(true?'<p class="note">'+(myCountry||tongue?'산 포인트는 7일 안에 쓰지 않은 만큼 환불할 수 있어요.':'이미 쓴 포인트는 환불되지 않아요. 쓰지 않은 포인트만 결제하고 7일 안에 환불할 수 있어요.')+'</p>':'')+btn('구매 내역'+icon(13),'purchasePage()','link')+btn('환불 안내'+icon(13),'refundPage()','link'),chargeFor===null?undefined:'chargeBack()')
+ '<p class="note">'+(myCountry||tongue?'시연 화면이라 실제로 결제되지 않아요. 가격은 확정 전이에요.':'시연 화면이라 실제로 결제되지 않아요.')+'</p>'+(true?'<p class="note">'+(myCountry||tongue?'산 포인트는 7일 안에 쓰지 않은 만큼 환불할 수 있어요.':'이미 쓴 포인트는 환불되지 않아요. 쓰지 않은 포인트만 결제하고 7일 안에 환불할 수 있어요.')+'</p>':'')+btn('구매 내역'+icon(13),'purchasePage()','link')+btn('환불 안내'+icon(13),'refundPage()','link'),chargeFor===null?undefined:'chargeBack()')
 }
 function buyPrompt(k){const [p,w]=products[k];sheet(pt(p)+' 충전','<p>'+won(w)+'을 결제할까요?</p><div class="batch">'+btn('취소','closeSheet()')+btn('결제 · 시연','buyDemo('+k+')','primary')+'</div>')}
 let chargeFor=null
@@ -2045,7 +2047,7 @@ function newRewardDay(){const d=Math.floor((Date.now()+324e5)/864e5);if(d<=rewar
 function autoPass(){
  if(!plus)return 0
  newRewardDay();const n=rewardDone.plus?0:200;if(!n)return 0
- rewardDone.plus=true;points+=n;if(sub)sub.got+=n;setTimeout(()=>toast('오늘 '+n+'P를 받았어요'),50);return n
+ rewardDone.plus=rewardDone.attendance=rewardDone.ad=true;points+=n;if(sub)sub.got+=n;setTimeout(()=>toast('오늘 '+n+'P를 받았어요'),50);return n
 }
 const autoSee=()=>{if(!document.hidden&&autoPass()&&!app.querySelector('.page,.shade,.player'))draw()}
 setInterval(autoSee,6e4);document.addEventListener('visibilitychange',autoSee)
@@ -2053,20 +2055,20 @@ function passDay(){
  if(!plus)return
  newRewardDay();const n=rewardDone.plus?0:200
  if(!n)return toast('오늘은 이미 받았어요')
- rewardDone.plus=true;points+=n;if(sub)sub.got+=n;draw();toast('광고 없이 '+n+'P를 받았어요')
+ rewardDone.plus=rewardDone.attendance=rewardDone.ad=true;points+=n;if(sub)sub.got+=n;draw();toast('광고 없이 '+n+'P를 받았어요')
 }
 const INVITE='woqo-invite',INVITE_MAX=10,CODE=/^[A-HJ-NP-Z2-9]{6}$/;// 선물은 한 사람에 한 번: 로그아웃하거나 탈퇴하고 다시 와도 다시 주지 않음. 실제 앱은 서버가 본인 확인 값으로 판단
 const GIFT='woqo-gifts',gifts=(()=>{try{return JSON.parse(localStorage.getItem(GIFT))||{}}catch{return{}}})(),giftOnce=k=>{if(gifts[k])return false;gifts[k]=1;try{localStorage.setItem(GIFT,JSON.stringify(gifts))}catch{}return true}
 function photoGift(){if(!albums[2].length||!giftOnce('photo'))return 0;points+=50;return 50}
 let inviteMine=''
 const inviteCode=()=>{if(!inviteMine){try{inviteMine=localStorage.getItem(INVITE)||''}catch{}if(!CODE.test(inviteMine)){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',n=crypto.getRandomValues(new Uint8Array(6));inviteMine=[...n].map(v=>A[v%A.length]).join('');try{localStorage.setItem(INVITE,inviteMine)}catch{}}}return inviteMine}
-const giftReady=()=>!rewardDone.attendance+(plus?!rewardDone.plus:!rewardDone.ad)
+const giftReady=()=>plus?+!rewardDone.plus:!rewardDone.attendance+!rewardDone.ad
 function rewardSheet(){
  newRewardDay();const G=[['받기','보기','올리기'],['受け取る','見る','追加'],['領取','觀看','新增'],['領取','觀看','新增'],['Claim','Watch','Add']][tongue],row=(a,b,k,act,on)=>'<div class="gift"><div><b>'+a+'</b><small>'+b+'</small></div>'+btn(G.includes(k)?'<span data-raw>'+k+'</span>':k,act||'',on?'k':'').replace('<button ',act?'<button ':'<button disabled ')+'</div>',D=rewardDone
- sheet('포인트 받기',(plus?row('+PLUS 매일 포인트','매일 200P가 저절로 들어와요',D.plus?'받음':G[0],D.plus?'':'passDay()',1):'')+row('출석',plus?'하루 한 번 · 50P':'하루 한 번 · 광고 보고 50P',D.attendance?'받음':G[0],D.attendance?'':'takeDay()',1)+(plus?'':row('광고 보기','하루 한 번 · 50P',D.ad?'받음':G[1],D.ad?'':"closeSheet();playAd('ad')"))+row('친구 초대','친구가 본인 확인을 마치면 둘 다 100P','코드 보기','inviteSheet()'))
+ sheet('포인트 받기',(plus?row('출석','하루 한 번 · 광고 없이 200P',D.plus?'받음':G[0],D.plus?'':'passDay()',1):row('출석','하루 한 번 · 광고 보고 50P',D.attendance?'받음':G[0],D.attendance?'':'takeDay()',1))+(plus?'':row('광고 보기','하루 한 번 · 50P',D.ad?'받음':G[1],D.ad?'':"closeSheet();playAd('ad')"))+row('친구 초대','친구가 본인 확인을 마치면 둘 다 100P','코드 보기','inviteSheet()'))
 }
 function takeGift(n){points+=n;closeSheet();draw();rewardSheet();toast(pt(n)+'를 받았어요')}
-function takeDay(){newRewardDay();if(rewardDone.attendance)return toast('오늘은 이미 받았어요');if(!plus){closeSheet();return playAd('attendance')}rewardDone.attendance=true;takeGift(50)}
+function takeDay(){if(plus)return passDay();newRewardDay();if(rewardDone.attendance)return toast('오늘은 이미 받았어요');closeSheet();playAd('attendance')}
 function inviteSheet(){sheet('친구 초대','<div class="code"><b data-raw>'+inviteCode()+'</b>'+btn('복사','copyInvite()')+'</div><ol class="how"><li><i data-raw>1</i><span>코드를 복사해서 직접 알려 주세요</span></li><li><i data-raw>2</i><span>친구가 가입할 때 코드를 넣어요</span></li><li><i data-raw>3</i><span>본인 확인을 마치면 둘 다 100P</span></li></ol><p class="note invnote"><span>내 닉네임은 친구에게 보이지 않아요.</span> <span>한 사람이 한 번만, 최대 10명까지 받아요.</span></p>',1)}
 async function copyInvite(){const v=inviteCode();try{await navigator.clipboard.writeText(v)}catch{const e=document.createElement('textarea');e.value=v;e.style.cssText='position:fixed;opacity:0';document.body.append(e);e.select();try{document.execCommand('copy')}catch{}e.remove()}toast('초대 코드를 복사했어요')}
 function playAd(kind){
@@ -3061,10 +3063,10 @@ settings=function(){sheet('설정',btn('<span class="wq only" data-raw><span cla
 // 실제 앱은 스토어의 리뷰 쓰는 곳을 바로 연다(native/src/review.ts). 시연에는 등록된 앱이 없음
 function storeReview(){toast('시연: 앱을 등록하면 스토어 리뷰로 바로 가요')}
 // 이용안내와 자주 묻는 질문. {sos}는 그 나라의 긴급 번호
-Object.assign(uiJa,{"이용안내": "ご利用案内", "자주 묻는 질문": "よくある質問", "무엇을 도와드릴까요? 여기에 적어 주시면 답을 이 대화에 남겨 드려요.": "どうされましたか？ここに書いていただければ、このトークでお返事します。", "접수했어요. 답이 오면 이 대화와 알림으로 알려 드려요.": "受け付けました。お返事はこのトークと通知でお知らせします。", "시연이라 실제로 접수되지는 않아요.": "デモのため実際には受け付けません。"})
-Object.assign(uiZh,{"이용안내": "使用說明", "자주 묻는 질문": "常見問題", "무엇을 도와드릴까요? 여기에 적어 주시면 답을 이 대화에 남겨 드려요.": "需要什麼協助？寫在這裡，我們會在此對話回覆。", "접수했어요. 답이 오면 이 대화와 알림으로 알려 드려요.": "已收到。回覆會顯示在此對話並通知您。", "시연이라 실제로 접수되지는 않아요.": "這是示範，不會實際受理。"})
-Object.assign(uiHk,{"이용안내": "使用說明", "자주 묻는 질문": "常見問題", "무엇을 도와드릴까요? 여기에 적어 주시면 답을 이 대화에 남겨 드려요.": "有咩可以幫到你？寫喺度，我哋會喺呢個對話回覆。", "접수했어요. 답이 오면 이 대화와 알림으로 알려 드려요.": "已收到。回覆會喺呢個對話顯示並通知你。", "시연이라 실제로 접수되지는 않아요.": "呢個係示範，唔會實際受理。"})
-Object.assign(uiEn,{"이용안내": "Guide", "자주 묻는 질문": "FAQ", "무엇을 도와드릴까요? 여기에 적어 주시면 답을 이 대화에 남겨 드려요.": "How can we help? Write here and we will reply in this chat.", "접수했어요. 답이 오면 이 대화와 알림으로 알려 드려요.": "Received. We will reply here and send you a notification.", "시연이라 실제로 접수되지는 않아요.": "This is a demo, so nothing is really sent."})
+Object.assign(uiJa,{"이용안내": "ご利用案内", "자주 묻는 질문": "よくある質問", "무엇을 도와드릴까요? 여기에 적어 주시면 답을 이 대화에 남겨 드려요.": "どうされましたか？ここに書いていただければ、このトークでお返事します。", "접수했어요. 답이 오면 이 대화와 알림으로 알려 드려요.": "受け付けました。お返事はこのトークと通知でお知らせします。", "시연이라 실제로 접수되지는 않아요.": "デモのため実際には受け付けません。", "하루 한 번 · 광고 없이 200P": "1日1回・広告なしで200P"})
+Object.assign(uiZh,{"이용안내": "使用說明", "자주 묻는 질문": "常見問題", "무엇을 도와드릴까요? 여기에 적어 주시면 답을 이 대화에 남겨 드려요.": "需要什麼協助？寫在這裡，我們會在此對話回覆。", "접수했어요. 답이 오면 이 대화와 알림으로 알려 드려요.": "已收到。回覆會顯示在此對話並通知您。", "시연이라 실제로 접수되지는 않아요.": "這是示範，不會實際受理。", "하루 한 번 · 광고 없이 200P": "每日一次 · 免看廣告領 200P"})
+Object.assign(uiHk,{"이용안내": "使用說明", "자주 묻는 질문": "常見問題", "무엇을 도와드릴까요? 여기에 적어 주시면 답을 이 대화에 남겨 드려요.": "有咩可以幫到你？寫喺度，我哋會喺呢個對話回覆。", "접수했어요. 답이 오면 이 대화와 알림으로 알려 드려요.": "已收到。回覆會喺呢個對話顯示並通知你。", "시연이라 실제로 접수되지는 않아요.": "呢個係示範，唔會實際受理。", "하루 한 번 · 광고 없이 200P": "每日一次 · 唔使睇廣告攞 200P"})
+Object.assign(uiEn,{"이용안내": "Guide", "자주 묻는 질문": "FAQ", "무엇을 도와드릴까요? 여기에 적어 주시면 답을 이 대화에 남겨 드려요.": "How can we help? Write here and we will reply in this chat.", "접수했어요. 답이 오면 이 대화와 알림으로 알려 드려요.": "Received. We will reply here and send you a notification.", "시연이라 실제로 접수되지는 않아요.": "This is a demo, so nothing is really sent.", "하루 한 번 · 광고 없이 200P": "Once a day · 200P with no ad"})
 const FAQ=[[["회원 탈퇴는 어떻게 하나요?", "설정 맨 아래 계정 삭제에서 바로 할 수 있어요."], ["退会するには？", "設定の一番下にあるアカウント削除からすぐにできます。"], ["要怎麼刪除帳號？", "在設定最下方的刪除帳號即可立即辦理。"], ["點樣刪除帳號？", "喺設定最底嘅刪除帳號就可以即時辦理。"], ["How do I delete my account?", "Use Delete account at the bottom of Settings."]], [["상대가 돈을 먼저 보내 달라고 해요.", "사기일 수 있어요. 보내지 말고 그 대화에서 신고해 주세요."], ["相手に先にお金を送るよう言われました。", "詐欺の可能性があります。送らずに、そのトークから通報してください。"], ["對方要我先匯錢。", "可能是詐騙。請不要匯款，並在該對話中檢舉。"], ["對方叫我先過數。", "可能係騙案。唔好過數，並喺嗰個對話舉報。"], ["Someone asks me to send money first.", "It may be a scam. Do not send it, and report them from that chat."]], [["사진이나 영상을 퍼뜨리겠다고 협박해요.", "돈을 보내지 마세요. 대화 화면을 남겨 두고 {sos}에 신고한 뒤, 앱에서도 신고해 주세요."], ["写真や動画を広めると脅されています。", "お金を送らないでください。トーク画面を残して{sos}に通報し、アプリからも通報してください。"], ["對方威脅要散布我的照片或影片。", "請不要匯款。保留對話畫面並撥打 {sos} 報案，也請在 App 中檢舉。"], ["對方恐嚇要散播我嘅相或者影片。", "唔好過數。保留對話畫面並打 {sos} 報警，亦請喺 App 舉報。"], ["Someone threatens to spread my photos or videos.", "Do not pay. Keep a copy of the chat, call {sos}, and report them in the app too."]], [["누가 내 사진을 쓰고 있어요.", "이용안내의 안전 및 개인정보 보호에서 내 사진 삭제 요청을 눌러 주세요."], ["誰かが私の写真を使っています。", "ご利用案内の「安全とプライバシー」から写真の削除を依頼してください。"], ["有人使用我的照片。", "請到使用說明的安全與隱私中，提出刪除照片的要求。"], ["有人用咗我嘅相。", "請去使用說明嘅安全同私隱，提出刪除相片要求。"], ["Someone is using my photos.", "Ask us to remove them under Safety and privacy in the guide."]], [["결제했는데 포인트가 안 들어왔어요.", "결제한 날과 상품을 문의하기에 적어 주세요. 확인하고 넣어 드려요."], ["購入したのにポイントが入りません。", "購入した日と商品をお問い合わせに書いてください。確認して反映します。"], ["已付款但沒收到點數。", "請在聯絡我們中寫下付款日期與商品，確認後會補上。"], ["畀咗錢但未收到積分。", "請喺聯絡我們寫低付款日期同商品，確認後會補返。"], ["I paid but got no points.", "Send us the date and item in Contact us. We will check and add them."]], [["실수로 결제했어요. 환불되나요?", "쓰지 않은 포인트만 결제하고 7일 안에 환불할 수 있어요. 구매한 앱 마켓에서 신청해요."], ["間違えて購入しました。返金できますか？", "使っていないポイントだけ、購入から7日以内に返金できます。購入したストアで申請してください。"], ["不小心付款了，可以退款嗎？", "只有未使用的點數，可在付款後 7 天內退款。請向購買的應用程式商店申請。"], ["唔小心畀咗錢，可唔可以退款？", "只有未用嘅積分，可以喺付款後 7 日內退款。請向購買嘅應用程式商店申請。"], ["I paid by mistake. Can I get a refund?", "Only unused points, within 7 days of payment. Ask the app store you bought them from."]], [["광고를 봤는데 포인트가 없어요.", "광고를 끝까지 봐야 들어와요. 끝까지 봤다면 문의하기로 알려 주세요."], ["広告を見たのにポイントがありません。", "最後まで見ると入ります。最後まで見た場合はお問い合わせください。"], ["看了廣告但沒有點數。", "需看完廣告才會入帳。若已看完，請聯絡我們。"], ["睇咗廣告但冇積分。", "要睇完廣告先會入帳。如果已經睇完，請聯絡我們。"], ["I watched an ad but got no points.", "Points arrive only after the whole ad. If you finished it, contact us."]], [["지난 대화가 사라졌어요.", "글과 사진은 보낸 지 3일 뒤 저절로 지워져요. 되살릴 수 없어요."], ["前のトークが消えました。", "文章と写真は送信から3日後に自動で消えます。元に戻せません。"], ["之前的對話不見了。", "文字與照片會在傳送 3 天後自動刪除，無法復原。"], ["之前嘅對話唔見咗。", "文字同相片會喺傳送 3 日後自動刪除，冇得還原。"], ["My old chats are gone.", "Messages and photos are erased 3 days after sending. They cannot be restored."]], [["이용이 멈췄어요.", "멈춘 까닭을 알려 드려요. 문의하기에서 이의를 낼 수 있어요."], ["利用が停止されました。", "停止の理由をお知らせします。お問い合わせから異議を申し立てられます。"], ["我的帳號被停用了。", "我們會告知原因，您可在聯絡我們中提出異議。"], ["我嘅帳號被停用。", "我哋會話你知原因，你可以喺聯絡我們提出異議。"], ["My account was suspended.", "We tell you why. You can appeal in Contact us."]]]
 function faqPage(){closeSheet();listPage('자주 묻는 질문','<div data-raw>'+FAQ.map(r=>'<details class="news"><summary><span>'+r[tongue][0]+'</span></summary><p>'+r[tongue][1].replace('{sos}',sos())+'</p></details>').join('')+'</div>','closePage();docs()')}
 function docs(){sheet('이용안내',[['공지사항','newsPage()'],['자주 묻는 질문','faqPage()'],['안전 및 개인정보 보호','safetyPage()'],['이용약관',"doc('terms')"],['개인정보처리방침',"doc('privacy')"],['사업자 정보','bizPage()']].map(([a,f])=>btn('<span>'+a+'</span>'+icon(13),f,'setrow')).join(''));ownSheet()}
@@ -3296,7 +3298,7 @@ adBox.className='adfix';const adBox2=document.createElement('aside');adBox2.id='
 const adRight=()=>document.querySelector('body.two>main.right')
 // 구글 광고는 볼거리가 있는 화면에만: 홈(0), 스토리(1), 프로필, 스토리 글. 메시지 목록·대화방·알림·내 정보·설정·결제·글쓰기·확인 창에서는 우리 안내만.
 // 메시지 목록은 구글 글에 적혀 있지 않아 빼 둠. 애드몹이 된다고 답하면 AD_TABS에 2를 더함
-const AD_TABS=[0,1],adOn=()=>!plus&&adMember,adTalk=()=>!!document.querySelector('main>.page:not(.under) .talk')
+const AD_TABS=[0,1],adOn=()=>!plus&&adMember&&!soloPage(),adTalk=()=>!!document.querySelector('main>.page:not(.under) .talk')
 function adFit(m){
  if(!m||adTalk()||m.querySelector(':scope>.shade:not(.bye,.drop),:scope>.see:not(.bye),:scope>.player'))return false
  const g=[...m.querySelectorAll(':scope>.page:not(.under)')].at(-1)
