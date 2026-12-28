@@ -3081,24 +3081,25 @@ const splitRow=()=>splitFit()?btn('화면 나누기 <span class="switch">'+(spli
 function flipSplit(){splitWant=!splitWant;try{localStorage.setItem('woqo-split',splitWant?'1':'0')}catch{}closeSheet();fitSides();settings()}
 const talkPage=()=>app.querySelector(':scope>.page:not(.under):has(>.talk)')
 const DOCK_ALL=[...DOCK]
-let leftKept=null,listFrom=0,listLeft=false,sideBusy=false
+const leftBusy=()=>!!app.querySelector(':scope>.shade:not(.bye),:scope>.player,:scope>.see');let chatKept=null,tabKept=0,leftKept=null,listFrom=0,listLeft=false,sideBusy=false
 function fitSides(){
  if(sideBusy)return;const on=splitOn();if(on===!!SIDE[1])return
  sideBusy=true
  try{
   if(on){
    if(cur!==0)cur=0
-   const c=talkPage()?chatNow:null;if(c!==null)closePage()
+   let c=talkPage()&&!leftBusy()?chatNow:null;if(c!==null)closePage();else if(chatKept!==null&&!closed(chatKept)&&!blocked.has(chatKept)&&(chats.includes(chatKept)||isRequest(chatKept)))c=chatKept;chatKept=null
    const R=document.createElement('main');R.className='right'+(app.classList.contains('dark')?' dark':'');app.after(R);document.body.classList.add('two')
    for(const a of appWire)R.addEventListener(...a);for(const [o,k] of appEyes)o.observe(R,k)
    DOCK=DOCK_ALL.filter(i=>i!==2);SIDE[0].v=grabSide();SIDE[1]={app:R}
    cur=1;app=R;t=2;chatNow=chatVia=back=turn=swipeNow=openRow=pull=FRAME=seeFrom=likesAt=boxWas=dockFrom=photoDrag=favDrag=null;talksOpen=managing=dockSmall=false;meList='';dockY=0;fitting=0;DOCK=[2]
    draw(2);if(c!==null)chat(c,null)
-   swapSide(0);if(t===2)draw(0);else if(!app.querySelector(':scope>.page,:scope>.shade'))draw();else dockFix()
+   swapSide(0);if(leftBusy())dockFix();else if(t===2)draw(tabKept);else if(!app.querySelector(':scope>.page'))draw();else dockFix()
   }else{
    const c=withSide(1,()=>talkPage()?chatNow:null);if(cur===1)swapSide(0);if(leftKept&&t===2)leftBack()
    const R=SIDE[1].app;SIDE[1]=null;R.remove();document.body.classList.remove('two');DOCK=[...DOCK_ALL];app._h=null
-   if(!soloPage()){if(c!==null&&!app.querySelector(':scope>.page')){draw(2);chat(c,null)}else if(!app.querySelector(':scope>.page,:scope>.shade'))draw();else dockFix()}
+   if(soloPage()){chatKept=null;tabKept=0}
+   if(!soloPage()){if(leftBusy()){chatKept=c;dockFix()}else if(c!==null&&!app.querySelector(':scope>.page')){tabKept=t===2?0:t;draw(2);chat(c,null)}else if((c!==null&&(chatKept=c),1)&&!app.querySelector(':scope>.page,:scope>.shade'))draw();else dockFix()}
   }
  }finally{sideBusy=false}
 }
@@ -3126,6 +3127,8 @@ function syncSides(){
 function syncSoon(ms=90){clearTimeout(syncSoon.t);syncSoon.t=setTimeout(syncSides,ms)}
 // 메시지 독: 왼쪽에 대화 목록, 오른쪽에 대화. 왼쪽에서 보던 화면은 통째로 두었다가 다시 누르면 그대로 돌아옴
 function dockTap(){
+ // 왼쪽에서 결제나 광고, 사진 보기가 진행 중이면 왼쪽은 건드리지 않고 오른쪽만 목록으로
+ if(withSide(0,()=>!!app.querySelector('.paybox,:scope>.player,:scope>.see,:scope>.splash'))){closeSheet();closePage();return draw(2)}
  if(withSide(0,()=>t===2)){closeSheet();closePage();draw(2);return leftBack()}
  withSide(0,()=>{
   leftKept={t,v:null,at:[...app.querySelectorAll('*')].filter(e=>e.scrollTop||e.scrollLeft).map(e=>[e,e.scrollTop,e.scrollLeft]),key:tongue+here}
