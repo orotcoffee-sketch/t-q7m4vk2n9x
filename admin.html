@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'sha256-KjLv2zevDg41hR+yozFqyLmw65h7GHx9jm6Ol/+l4fQ=' 'sha256-pGpCQwdBjU8EbOjzoUHXeJbO4BBpkLNxr7YGRd3ojbU='; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">
+<html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'sha256-KjLv2zevDg41hR+yozFqyLmw65h7GHx9jm6Ol/+l4fQ=' 'sha256-DrWU1FYPT6EjtLEeYZD7XUnKG20ZCMjC1yuz1vL2olk='; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>// [가장 먼저] 오류 기록과 저장소 대신
 /* 오류 기록: 삼키지 않고 한곳으로. 같은 오류는 한 번만. 실제 서버를 이으면 window.ERR_SEND 에 Sentry 같은 곳으로 보내는 함수를 넣음(예: Sentry.captureMessage).
    오류 글에는 회원이 쓴 글이 섞일 수 있어서 밖으로는 종류와 자리만 넘김 */
@@ -58,6 +58,8 @@ dialog{width:380px;margin:auto;border-radius:22px}#toast{bottom:32px}.page.first
 .answers .row[aria-pressed=true]{background:var(--soft);border-radius:14px;padding-left:12px;padding-right:12px}.answers .row small{white-space:normal}
 .today{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:4px 0 14px;border-radius:14px;overflow:hidden;background:var(--line);border:1px solid var(--line)}.today>*{background:var(--bg);min-height:64px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px;border-radius:0}.today small{font-size:12px;color:var(--muted);white-space:nowrap}.today b{font-size:18px;font-weight:700;letter-spacing:-.02em}.today .warn b{color:var(--stop)}.today button:active{opacity:.55}.dates{display:flex;gap:8px;align-items:center;margin:8px 0}.dates input{flex:1;min-width:0;padding:8px 10px;min-height:44px;font-size:14px}
 @media(max-width:359px){.today small{font-size:12px}.today b{font-size:16px}}
+/* 휴대폰·컴퓨터에서 '동작 줄이기'를 켠 사람 */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style></head><body>
 <form id="login"><svg class="mark" viewBox="3 3 26 26" aria-hidden="true"><path fill-rule="evenodd" d="M12 4h8a8 8 0 0 1 8 8v3a8 8 0 0 1-8 8h-5.5L8 28v-5.6A8 8 0 0 1 4 15v-3a8 8 0 0 1 8-8zM18 7.5c2 3.6 1.4 7.8-2.8 12c-2-3.6-1.4-7.8 2.8-12z"/></svg><h1>관리자</h1>
 <div id="keys"><label>아이디<input id="l" autocomplete="username" autocapitalize="none" required></label><label>비밀번호<input id="p" type="password" autocomplete="current-password" required></label><label>인증 앱의 숫자 6자리<input id="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label></div><button class="btn go">로그인</button></form>
@@ -135,8 +137,9 @@ const num=n=>Number(n).toLocaleString(LOC),won=n=>num(n)+'원',size=b=>b<1048576
 const clock=()=>window.DEMO?DEMO.now():Date.now()/1000,when=s=>new Date(s*1000).toLocaleString(LOC,{month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}),ago=s=>{const m=Math.max(0,Math.floor((clock()-s)/60));return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'};
 const left=t=>{const m=Math.floor((t-clock())/60);return m<0?'기한 지남':m<60?m+'분 남음':Math.floor(m/60)+'시간 남음'};
 const mask=v=>{const b=el('button',String(v).slice(0,4)+'••••',{type:'button',className:'v',title:'눌러서 보기'});b.onclick=()=>{b.textContent=v};return b};
+const inTime=(ms=15e3)=>{if(AbortSignal.timeout)return AbortSignal.timeout(ms);const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 async function send(path,body){let r,j;if(window.DEMO){try{return structuredClone(await DEMO.send(path,body||{}))}catch(e){if(e.code==='forbidden')show(false);throw Object.assign(new Error(WORDS[e.code]||'처리하지 못했어요.'),{code:e.code})}}
- try{r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Teum-Operator':'1'},body:JSON.stringify(body||{})});j=await r.json()}catch{throw new Error('서버에 연결하지 못했어요.')}
+ try{r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Woqo-Operator':'1'},body:JSON.stringify(body||{}),signal:inTime()});j=await r.json()}catch(e){throw new Error(/^(TimeoutError|AbortError)$/.test(e.name)?'응답이 늦어요. 인터넷을 확인하고 다시 해 주세요.':'서버에 연결하지 못했어요.')}
  if(!r.ok){if(j.error==='forbidden')show(false);throw Object.assign(new Error(WORDS[j.error]||'처리하지 못했어요. ('+j.error+')'),{code:j.error})}return j.result}
 async function api(path,body){try{return await send(path,body)}catch(e){if(e.code!=='confirm_required')throw e;await proof();return send(path,body)}}
 const run=(b,fn)=>async e=>{e?.preventDefault?.();if(b.disabled)return;b.disabled=true;try{await fn(e)}catch(x){if(x.message)say(x.message)}finally{b.disabled=false}};
@@ -186,7 +189,7 @@ const autoHidden=r=>!!SAFE?.auto_hide&&r.times_reported>=SAFE.reporters;
 const LISTS={};
 const live=(v,fill)=>{const f=v.again=async()=>{const top=v.s.scrollTop,k=await fill();v.s.replaceChildren(...k.filter(Boolean));v.s.scrollTop=top};return f()};
 const P={};
-const dark=on=>{document.documentElement.classList.toggle('dark',on);try{keepBox.setItem('teum_admin_dark',on?1:0)}catch(_e){reportErr(_e,'dark')}};
+const dark=on=>{document.documentElement.classList.toggle('dark',on);try{keepBox.setItem('woqo_admin_dark',on?1:0)}catch(_e){reportErr(_e,'dark')}};
 function show(on){for(const d of document.querySelectorAll('dialog'))d.remove();$('login').hidden=on;$('app').hidden=!on;if(!on){while(stack.length)drop();main.replaceChildren();H=null;Q=[];tab=null}}
 
 // [사진 확인] 검사가 헷갈린 사진, 원본 보기(이유와 기록 필수), 사전 확인
@@ -316,7 +319,7 @@ function period(v,kind,draw){const a=el('input',null,{type:'date'}),z=el('input'
 const logRow=r=>row(DONE[r.action]||r.action,{r:r.facts.amount?(r.facts.amount>0?'+':'')+num(r.facts.amount)+'P':null,v:1,s:[r.who||'서버',when(r.at),r.facts.to,soft(r.facts.reason)].filter(Boolean).join(' · ')});
 
 // [시작] 로그인 칸과 새로 읽기. 맨 마지막에 돎
-{let v;try{v=keepBox.getItem('teum_admin_dark')}catch(_e){reportErr(_e,'dark')}document.documentElement.classList.toggle('dark',v?v==='1':matchMedia('(prefers-color-scheme:dark)').matches)}
+{let v;try{v=keepBox.getItem('woqo_admin_dark')}catch(_e){reportErr(_e,'dark')}document.documentElement.classList.toggle('dark',v?v==='1':matchMedia('(prefers-color-scheme:dark)').matches)}
 $('login').onsubmit=async e=>{e.preventDefault();const b=$('login').querySelector('.btn');await run(b,async()=>{try{await send('login',{login:$('l').value,password:$('p').value,code:$('c').value})}finally{$('c').value=''}$('p').value='';sub='report';show(true);await start()})()};
 /* 손을 댄 지 1분 안일 때만 알림을 새로 읽는다. 계속 읽으면 15분 자동 나가기가 무력해진다. */
 let touched=Date.now();
