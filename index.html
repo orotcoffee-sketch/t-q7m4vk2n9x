@@ -381,7 +381,7 @@ body.soft.pk nav .ind{background:#f3f1ed}
 :root .shade:not(.mid):not(.drop) .sheet.setpanel>.line{position:sticky;top:0;z-index:var(--z-nav);display:flex;align-items:center;justify-content:flex-start;margin:0;padding:20px 0 4px;min-height:68px;box-sizing:border-box;background:var(--bg)}
 :root .sheet.setpanel[data-key=settings]{height:auto;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 /* 설정과 그 안에서 여는 시트는 모두 같은 높이: 내 정보의 사진과 이름만 남기고 가림. 낮은 화면은 '안내 · 문의'까지(--setfold), 태블릿은 660px까지 */
-:root:root:root .shade:not(.mid):not(.drop)>.sheet.setpanel[data-key]{height:min(max(min(100% - 154px,660px),var(--setfold,473px)),100% - 8px);max-height:min(100% - 8px,env(viewport-segment-height 0 1,9999px) - 82px)}
+:root:root:root .shade:not(.mid):not(.drop)>.sheet.setpanel[data-key]{height:min(max(min(100% - 154px,660px),var(--setfold,473px)),100% - 8px);max-height:min(100% - 8px,env(viewport-segment-height 0 1,9999px) - 82px - env(safe-area-inset-bottom) - var(--adh,0px))}
 :root:root .shade:not(.mid):not(.drop)>.sheet.setpanel[data-key=settings]>.line{min-height:56px;padding:12px 0 0}
 :root:root:root .shade.updock:not(.mid):not(.drop)>.sheet:has(>.ui-plinks){max-height:calc(100% - 50px)}
 :root:root:root:root header>.tabs.seg{flex:none;box-sizing:border-box;width:clamp(140px,100vw - 210px,172px);margin:5px 13px 5px auto;padding:2px}
