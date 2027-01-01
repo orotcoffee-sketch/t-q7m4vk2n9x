@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'sha256-KjLv2zevDg41hR+yozFqyLmw65h7GHx9jm6Ol/+l4fQ=' 'sha256-0Z7cu/sKJ8cZcboZSEqphZ2ZWh9c/oKsSPijCy3HUVg='; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>// [가장 먼저] 오류 기록과 저장소 대신
+<html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'sha256-KjLv2zevDg41hR+yozFqyLmw65h7GHx9jm6Ol/+l4fQ=' 'sha256-4OEYT04DAVZJALCCWNaKImjFJd0NgpBY82dQnOg7aoE='; connect-src 'self'; manifest-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WOQO 관리자</title><meta name="robots" content="noindex"><meta name="theme-color" content="#f7f7f5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WOQO 관리"><link rel="manifest" href="admin-manifest.json"><link rel="icon" href="admin-icon192.png"><link rel="apple-touch-icon" href="admin-icon180.png"><script>// [가장 먼저] 오류 기록과 저장소 대신
 /* 오류 기록: 삼키지 않고 한곳으로. 같은 오류는 한 번만. 실제 서버를 이으면 window.ERR_SEND 에 Sentry 같은 곳으로 보내는 함수를 넣음(예: Sentry.captureMessage).
    오류 글에는 회원이 쓴 글이 섞일 수 있어서 밖으로는 종류와 자리만 넘김 */
 const errSeen=new Set();function reportErr(e,ctx){try{const n=e&&e.name||'Error',k=ctx+'|'+n+'|'+String(e&&e.message||e).slice(0,80);if(errSeen.has(k)||errSeen.size>50)return;errSeen.add(k);if(location.protocol==='file:'||/^(localhost|127\.)/.test(location.hostname))console.warn('[오류] '+ctx,e);if(typeof window.ERR_SEND==='function')window.ERR_SEND({name:n,ctx})}catch(_){/* 기록하다 난 오류까지 다시 기록하면 끝이 없음 */}}
@@ -376,5 +376,7 @@ $('login').onsubmit=async e=>{e.preventDefault();const b=$('login').querySelecto
 let touched=Date.now();
 for(const e of['pointerdown','keydown','wheel'])addEventListener(e,()=>touched=Date.now(),{passive:true});
 setInterval(()=>{if(H&&!document.hidden&&Date.now()-touched<6e4)pulse().catch(()=>{})},6e4);
+/* 다른 앱에 다녀오면 새 일이 있는지 바로 한 번 읽는다. 15분이 지났으면 읽지 않는다(자동 나가기가 먼저). */
+addEventListener('visibilitychange',()=>{if(H&&!document.hidden&&Date.now()-touched<9e5)pulse().catch(()=>{})});
 if(window.DEMO){$('keys').replaceWith(el('p','시연판이에요. 모두 가상 자료이고 아무것도 저장하지 않아요.',{className:'note'}));$('login').querySelector('.note').style.textAlign='center';$('login').querySelector('.btn').textContent='시연 시작';for(const i of['l','p','c'])if(!$(i))document.body.append(el('input',null,{id:i,hidden:true}))}
 </script></body></html>

@@ -1,0 +1,31 @@
+{
+ "name": "WOQO 관리자",
+ "short_name": "WOQO 관리",
+ "lang": "ko",
+ "id": "./admin.html",
+ "start_url": "./admin.html",
+ "scope": "./admin.html",
+ "display": "standalone",
+ "background_color": "#f7f7f5",
+ "theme_color": "#f7f7f5",
+ "icons": [
+  {
+   "src": "admin-icon192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "admin-icon512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "admin-icon512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
