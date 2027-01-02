@@ -1,14 +1,14 @@
 {
  "name": "WOQO",
  "short_name": "WOQO",
- "description": "이름 없이 편하게 나누는 1:1 대화 · 19세 이상",
+ "description": "방금 접속한 우리 동네, 원하는 상대와 가볍게 · 19세 이상",
  "lang": "ko",
  "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#f7f7f5",
- "theme_color": "#f7f7f5",
+ "background_color": "#fafafa",
+ "theme_color": "#fafafa",
  "icons": [
   {
    "src": "icon192.png",
